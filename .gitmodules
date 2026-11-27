@@ -1,0 +1,4 @@
+[submodule "srsRAN_4G"]
+	path = deps/srsRAN_4G
+	url = https://github.com/srsran/srsRAN_4G.git
+	ignore = untracked

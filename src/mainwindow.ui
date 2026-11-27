@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>MainWindow</class>
+ <widget class="QMainWindow" name="MainWindow">
+  <property name="geometry"><rect><x>0</x><y>0</y><width>850</width><height>620</height></rect></property>
+  <property name="windowTitle"><string>LTE Lab — srsRAN 4G</string></property>
+  <widget class="QWidget" name="centralwidget">
+   <layout class="QVBoxLayout" name="mainLayout" stretch="0,0,0,1,0,0,2">
+    <item>
+     <widget class="QGroupBox" name="settingsBox">
+      <property name="title"><string>Настройки стенда</string></property>
+      <layout class="QFormLayout" name="settingsLayout">
+       <item row="0" column="0"><widget class="QLabel" name="gatewayLabel"><property name="text"><string>EPC: адрес SGi (/24)</string></property></widget></item>
+       <item row="0" column="1"><widget class="QLineEdit" name="gateway"><property name="text"><string>172.16.0.1</string></property></widget></item>
+       <item row="1" column="0"><widget class="QLabel" name="apnLabel"><property name="text"><string>EPC: APN</string></property></widget></item>
+       <item row="1" column="1"><widget class="QLineEdit" name="apn"><property name="text"><string>srsapn</string></property></widget></item>
+       <item row="2" column="0"><widget class="QLabel" name="prbLabel"><property name="text"><string>eNB: ширина соты</string></property></widget></item>
+       <item row="2" column="1"><widget class="QComboBox" name="prb"/></item>
+      </layout>
+     </widget>
+    </item>
+    <item>
+     <layout class="QHBoxLayout" name="runLayout" stretch="0,0,1">
+      <item><widget class="QPushButton" name="startButton"><property name="text"><string>Запустить</string></property></widget></item>
+      <item><widget class="QPushButton" name="stopButton"><property name="text"><string>Остановить</string></property></widget></item>
+      <item><widget class="QLabel" name="status"><property name="text"><string>Стенд остановлен</string></property></widget></item>
+     </layout>
+    </item>
+    <item>
+     <layout class="QHBoxLayout" name="ueLayout" stretch="0,0,1">
+      <item><widget class="QPushButton" name="addButton"><property name="text"><string>+ Добавить UE</string></property></widget></item>
+      <item><widget class="QPushButton" name="removeButton"><property name="text"><string>− Удалить последний UE</string></property></widget></item>
+      <item><widget class="QLabel" name="ueHint"><property name="text"><string>Число UE меняется до запуска</string></property><property name="alignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property></widget></item>
+     </layout>
+    </item>
+    <item>
+     <widget class="QTableWidget" name="table">
+      <property name="editTriggers"><set>QAbstractItemView::NoEditTriggers</set></property>
+      <attribute name="verticalHeaderVisible"><bool>false</bool></attribute>
+      <column><property name="text"><string>UE</string></property></column>
+      <column><property name="text"><string>IMSI</string></property></column>
+      <column><property name="text"><string>IPv4</string></property></column>
+      <column><property name="text"><string>Статус</string></property></column>
+     </widget>
+    </item>
+    <item>
+     <layout class="QHBoxLayout" name="pingLayout" stretch="0,0,0,0,0,1">
+      <item><widget class="QLabel" name="fromLabel"><property name="text"><string>Откуда:</string></property></widget></item>
+      <item><widget class="QComboBox" name="from"/></item>
+      <item><widget class="QLabel" name="toLabel"><property name="text"><string>Куда:</string></property></widget></item>
+      <item><widget class="QComboBox" name="to"/></item>
+      <item><widget class="QPushButton" name="pingButton"><property name="text"><string>Пинг</string></property></widget></item>
+      <item><spacer name="pingSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>30</width><height>20</height></size></property></spacer></item>
+     </layout>
+    </item>
+    <item><widget class="QLabel" name="pingResult"><property name="wordWrap"><bool>true</bool></property></widget></item>
+    <item>
+     <widget class="QPlainTextEdit" name="journal">
+      <property name="readOnly"><bool>true</bool></property>
+      <property name="maximumBlockCount"><number>1500</number></property>
+      <property name="placeholderText"><string>Логи стенда и результат пинга.</string></property>
+     </widget>
+    </item>
+   </layout>
+  </widget>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

@@ -2,6 +2,7 @@
 
 #include <QApplication>
 
+// Создаёт приложение Qt, показывает окно и запускает обработку событий.
 int main(int argc, char* argv[])
 {
     QApplication app(argc, argv);

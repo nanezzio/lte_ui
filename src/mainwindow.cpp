@@ -5,6 +5,7 @@
 #include <QHeaderView>
 #include <QRegularExpression>
 
+// Настраивает форму и связывает её с контроллером стенда.
 MainWindow::MainWindow(QWidget* parent)
     : QMainWindow(parent), ui(std::make_unique<Ui::MainWindow>())
 {
@@ -15,6 +16,7 @@ MainWindow::MainWindow(QWidget* parent)
     ui->ueHint->setText(tr("Число UE меняется до запуска (1–%1)").arg(LabSettings::maxUes));
     ui->table->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
 
+    // Действия пользователя: изменить число UE, запустить стенд или выполнить пинг.
     connect(ui->addButton, &QPushButton::clicked, this, [this] { ++ueCount; resetRows(); });
     connect(ui->removeButton, &QPushButton::clicked, this, [this] { --ueCount; resetRows(); });
     connect(ui->startButton, &QPushButton::clicked, this, &MainWindow::start);
@@ -23,6 +25,7 @@ MainWindow::MainWindow(QWidget* parent)
     connect(ui->from, &QComboBox::currentIndexChanged, this, &MainWindow::updateButtons);
     connect(ui->to, &QComboBox::currentIndexChanged, this, &MainWindow::updateButtons);
 
+    // Сигналы LabRunner обновляют статус, журнал и строки абонентов.
     connect(&runner, &LabRunner::status, ui->status, &QLabel::setText);
     connect(&runner, &LabRunner::log, this, [this](const QString& source, const QString& text) {
         ui->journal->appendPlainText(QString("[%1] %2").arg(source, text));
@@ -51,6 +54,7 @@ MainWindow::MainWindow(QWidget* parent)
         if (!running && closeWhenStopped)
             close();
     });
+    // Из вывода ping берём число ответов, потери и среднее время ответа.
     connect(&runner, &LabRunner::pingFinished, this, [this](bool ok, const QString& output) {
         pendingPing = false;
         auto summary = ok ? tr("Связь работает") : tr("Пинг не прошёл");
@@ -73,6 +77,7 @@ MainWindow::MainWindow(QWidget* parent)
 
 MainWindow::~MainWindow() = default;
 
+// При закрытии окна сначала дожидается остановки стенда.
 void MainWindow::closeEvent(QCloseEvent* event)
 {
     if (!runner.isRunning()) {
@@ -84,6 +89,7 @@ void MainWindow::closeEvent(QCloseEvent* event)
     event->ignore();
 }
 
+// Создаёт строки UE заново и обновляет списки отправителя и получателя.
 void MainWindow::resetRows()
 {
     ui->from->clear();
@@ -102,6 +108,7 @@ void MainWindow::resetRows()
     updateButtons();
 }
 
+// Разрешает только действия, доступные в текущем состоянии стенда.
 void MainWindow::updateButtons()
 {
     const bool running = runner.isRunning();
@@ -116,6 +123,7 @@ void MainWindow::updateButtons()
                                attached.contains(from) && (to == "EPC" || attached.contains(to)));
 }
 
+// Собирает настройки из формы и передаёт их LabRunner.
 void MainWindow::start()
 {
     ui->journal->clear();
@@ -125,6 +133,7 @@ void MainWindow::start()
                   ui->prb->currentData().toInt(), ueCount});
 }
 
+// Запрашивает остановку и блокирует повторное нажатие кнопки.
 void MainWindow::stop()
 {
     stopping = true;
@@ -132,6 +141,7 @@ void MainWindow::stop()
     updateButtons();
 }
 
+// Запускает проверку для выбранной пары и ждёт сигнал с результатом.
 void MainWindow::ping()
 {
     pendingPing = true;

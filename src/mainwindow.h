@@ -8,6 +8,7 @@
 
 namespace Ui { class MainWindow; }
 
+// Главное окно: принимает команды пользователя и отображает состояние стенда.
 class MainWindow final : public QMainWindow
 {
     Q_OBJECT
@@ -20,6 +21,7 @@ protected:
     void closeEvent(QCloseEvent* event) override;
 
 private:
+    // Заполняет таблицу и списки участников пинга.
     void resetRows();
     void updateButtons();
     void start();
@@ -28,6 +30,7 @@ private:
 
     std::unique_ptr<Ui::MainWindow> ui;
     LabRunner runner;
+    // Только подключённые UE доступны для проверки связи.
     QSet<QString> attached;
     int ueCount = 2;
     bool pendingPing = false;

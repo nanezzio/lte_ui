@@ -16,11 +16,13 @@ const QDir srsRan(QDir(QStringLiteral(LTE_LAB_SOURCE_DIR)).filePath("deps/srsRAN
 constexpr int enbTx = 2000;
 constexpr int enbRx = 2001;
 
+// Проверяет всю строку, а не отдельный фрагмент.
 bool matches(const QString& pattern, const QString& value)
 {
     return QRegularExpression(QRegularExpression::anchoredPattern(pattern)).match(value).hasMatch();
 }
 
+// Проверяет, что SGi имеет адрес .1 в частной подсети IPv4.
 bool privateGateway(const QString& address)
 {
     const auto parts = address.split('.');
@@ -36,17 +38,20 @@ bool privateGateway(const QString& address)
            || (parts[0] == "192" && second == 168);
 }
 
+// Записывает конфиг и проверяет, что записаны все байты.
 bool writeFile(const QString& path, const QByteArray& text)
 {
     QFile file(path);
     return file.open(QIODevice::WriteOnly) && file.write(text) == text.size() && file.flush();
 }
 
+// Строит путь к программе внутри сборки подмодуля.
 QString binary(const QString& name)
 {
     return srsRan.filePath(QString("build/%1/src/%1").arg(name));
 }
 
+// Задаёт порты ZeroMQ и общую частоту отсчётов для станции и UE.
 QStringList radioArgs(int tx, int rx, const QString& name)
 {
     return {"--rf.device_name=zmq",
@@ -56,6 +61,7 @@ QStringList radioArgs(int tx, int rx, const QString& name)
 }
 }
 
+// Подключает обработчики процессов и таймеры запуска, проверки и остановки.
 LabRunner::LabRunner(QObject* parent) : QObject(parent)
 {
     connect(&session, &QProcess::readyReadStandardOutput, this, [this] {
@@ -106,6 +112,7 @@ LabRunner::LabRunner(QObject* parent) : QObject(parent)
     });
 }
 
+// Проверяет настройки, готовит конфиги и создаёт изолированную сеть.
 void LabRunner::start(const LabSettings& options)
 {
     if (active)
@@ -151,8 +158,8 @@ void LabRunner::start(const LabSettings& options)
         return;
     }
 
-    // The lifetime of this process is the lifetime of the lab's namespaces.
-    // Closing its input makes cat exit; the kernel then stops any remaining lab processes.
+    // Настраиваем отдельную сеть и возвращаем PID для nsenter.
+    // При закрытии ввода cat завершится, а Linux остановит процессы стенда.
     const QString setup = QStringLiteral(
         "set -e\n"
         "PATH=/usr/sbin:/usr/bin:/bin\n"
@@ -177,6 +184,7 @@ void LabRunner::start(const LabSettings& options)
     session.start("/usr/bin/unshare", args);
 }
 
+// Копирует шаблоны и создаёт конфиг и запись в базе для каждого UE.
 QString LabRunner::prepareFiles()
 {
     files = std::make_unique<QTemporaryDir>();
@@ -201,6 +209,7 @@ QString LabRunner::prepareFiles()
                                   .arg(imsi, QString::number(353490069873310LL + i), key);
         if (!work.mkdir(name) || !writeFile(work.filePath(name + "/ue.conf"), ueConfig.toUtf8()))
             return tr("Не удалось записать конфигурацию %1.").arg(name);
+        // IPv4 абонента: первые три октета SGi, последний = 10 + i.
         const auto address = settings.gateway.section('.', 0, 2) + "." + QString::number(10 + i);
         database += QString("%1,xor,%2,%3,opc,%4,8000,000000000000,7,%5\n")
                         .arg(name, imsi, key, QString(32, '0'), address).toUtf8();
@@ -211,6 +220,7 @@ QString LabRunner::prepareFiles()
     return {};
 }
 
+// Передаёт nsenter PID стенда и, при необходимости, рабочую папку.
 QStringList LabRunner::enterArgs(const QString& cwd) const
 {
     QStringList args{"--target", labPid, "--user", "--preserve-credentials", "--mount", "--net", "--pid"};
@@ -219,6 +229,7 @@ QStringList LabRunner::enterArgs(const QString& cwd) const
     return args << "--";
 }
 
+// Запускает процесс внутри стенда и читает его вывод построчно.
 void LabRunner::launch(const QString& name, const QString& program, const QStringList& args, const QString& cwd)
 {
     auto* process = new QProcess(this);
@@ -242,6 +253,7 @@ void LabRunner::launch(const QString& name, const QString& program, const QStrin
     process->start(nsenter, enterArgs(cwd) + QStringList{"/usr/bin/stdbuf", "-oL", "-eL", program} + args);
 }
 
+// Запускает ядро с выбранными APN и адресом SGi.
 void LabRunner::startEpc()
 {
     emit status(tr("Запуск ядра…"));
@@ -250,6 +262,7 @@ void LabRunner::startEpc()
             "--log.filename=stdout", "--log.all_level=warning"}, files->path());
 }
 
+// Запускает станцию, все UE и брокер, если UE больше одного.
 void LabRunner::startRadios()
 {
     emit status(tr("Запуск соты и UE…"));
@@ -260,6 +273,7 @@ void LabRunner::startRadios()
     const bool direct = ues.size() == 1;
     for (int i = 0; i < ues.size(); ++i) {
         const auto& name = ues[i].name;
+        // Один UE соединяется со станцией напрямую; иначе каждому UE выделяем пару портов.
         const int tx = direct ? enbRx : 2101 + 10 * i;
         const int rx = direct ? enbTx : 2100 + 10 * i;
         brokerPorts << QString::number(tx) << QString::number(rx);
@@ -273,6 +287,7 @@ void LabRunner::startRadios()
     refresh.start(750);
 }
 
+// По логам ядра запускает радио и отмечает подтверждения подключения.
 void LabRunner::handleLine(const QString& name, const QString& line)
 {
     if (line.isEmpty() || stopping)
@@ -300,6 +315,7 @@ void LabRunner::handleLine(const QString& name, const QString& line)
     }
 }
 
+// Запрашивает IPv4 интерфейса tun_srsue в пространстве каждого UE.
 void LabRunner::checkAddresses()
 {
     if (stopping || probe.state() != QProcess::NotRunning)
@@ -313,6 +329,7 @@ void LabRunner::checkAddresses()
     probe.start(nsenter, args);
 }
 
+// Читает найденные IP и передаёт обновлённые данные в таблицу окна.
 void LabRunner::readAddresses()
 {
     const auto text = QString::fromUtf8(probe.readAllStandardOutput());
@@ -336,6 +353,7 @@ void LabRunner::readAddresses()
         startupDeadline.stop();
 }
 
+// Отправляет четыре ICMP-запроса с интерфейса выбранного UE.
 void LabRunner::ping(const QString& from, const QString& to)
 {
     if (!active || stopping || pingProcess.state() != QProcess::NotRunning) {
@@ -363,6 +381,7 @@ void LabRunner::ping(const QString& from, const QString& to)
                                                        "-n", "-I", "tun_srsue", "-c", "4", "-W", "3", target});
 }
 
+// Останавливает опрос и закрывает ввод процесса, удерживающего стенд.
 void LabRunner::stop()
 {
     if (!active || stopping)
@@ -375,6 +394,7 @@ void LabRunner::stop()
     session.closeWriteChannel();
 }
 
+// Записывает ошибку и запускает очистку стенда.
 void LabRunner::fail(const QString& reason)
 {
     failed = true;
@@ -385,6 +405,7 @@ void LabRunner::fail(const QString& reason)
         finish();
 }
 
+// Убирает процессы, таймеры и временные файлы после остановки.
 void LabRunner::finish()
 {
     refresh.stop();

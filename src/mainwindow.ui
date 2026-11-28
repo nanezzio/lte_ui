@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <ui version="4.0">
+ <!-- Разметка главного окна Qt Designer. -->
  <class>MainWindow</class>
  <widget class="QMainWindow" name="MainWindow">
   <property name="geometry"><rect><x>0</x><y>0</y><width>850</width><height>620</height></rect></property>
@@ -7,6 +8,7 @@
   <widget class="QWidget" name="centralwidget">
    <layout class="QVBoxLayout" name="mainLayout" stretch="0,0,0,1,0,0,2">
     <item>
+     <!-- Поля настройки ядра и ширины соты. -->
      <widget class="QGroupBox" name="settingsBox">
       <property name="title"><string>Настройки стенда</string></property>
       <layout class="QFormLayout" name="settingsLayout">
@@ -20,6 +22,7 @@
      </widget>
     </item>
     <item>
+     <!-- Кнопки управления стендом и общий статус. -->
      <layout class="QHBoxLayout" name="runLayout" stretch="0,0,1">
       <item><widget class="QPushButton" name="startButton"><property name="text"><string>Запустить</string></property></widget></item>
       <item><widget class="QPushButton" name="stopButton"><property name="text"><string>Остановить</string></property></widget></item>
@@ -27,6 +30,7 @@
      </layout>
     </item>
     <item>
+     <!-- Список UE меняется только до запуска. -->
      <layout class="QHBoxLayout" name="ueLayout" stretch="0,0,1">
       <item><widget class="QPushButton" name="addButton"><property name="text"><string>+ Добавить UE</string></property></widget></item>
       <item><widget class="QPushButton" name="removeButton"><property name="text"><string>− Удалить последний UE</string></property></widget></item>
@@ -34,6 +38,7 @@
      </layout>
     </item>
     <item>
+     <!-- Таблица IMSI, адресов и состояний подключений. -->
      <widget class="QTableWidget" name="table">
       <property name="editTriggers"><set>QAbstractItemView::NoEditTriggers</set></property>
       <attribute name="verticalHeaderVisible"><bool>false</bool></attribute>
@@ -44,6 +49,7 @@
      </widget>
     </item>
     <item>
+     <!-- Выбор участников проверки и запуск пинга. -->
      <layout class="QHBoxLayout" name="pingLayout" stretch="0,0,0,0,0,1">
       <item><widget class="QLabel" name="fromLabel"><property name="text"><string>Откуда:</string></property></widget></item>
       <item><widget class="QComboBox" name="from"/></item>
@@ -55,6 +61,7 @@
     </item>
     <item><widget class="QLabel" name="pingResult"><property name="wordWrap"><bool>true</bool></property></widget></item>
     <item>
+     <!-- Журнал процессов srsRAN и полный вывод ping. -->
      <widget class="QPlainTextEdit" name="journal">
       <property name="readOnly"><bool>true</bool></property>
       <property name="maximumBlockCount"><number>1500</number></property>
